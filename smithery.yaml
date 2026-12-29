@@ -1,0 +1,24 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      renderzyApiKey:
+        type: string
+        description: Optional Renderzy API key (rzy_live_...) from https://renderzy.com/account/#api-keys. Not required for pricing or model listing tools.
+      renderzyBaseUrl:
+        type: string
+        default: "https://renderzy.com"
+        description: Optional override for the Renderzy API base URL.
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['src/index.js'],
+      env: {
+        ...(config.renderzyApiKey ? { RENDERZY_API_KEY: config.renderzyApiKey } : {}),
+        ...(config.renderzyBaseUrl ? { RENDERZY_BASE_URL: config.renderzyBaseUrl } : {})
+      }
+    })
+  exampleConfig:
+    renderzyBaseUrl: "https://renderzy.com"
