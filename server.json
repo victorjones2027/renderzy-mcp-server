@@ -3,7 +3,7 @@
   "name": "io.github.victorjones2027/renderzy-mcp-server",
   "title": "Renderzy AI Video & Image MCP",
   "description": "Zero-dep MCP for MiniMax H3, HappyWan 48kHz audio, Wan 3.0 (US/EU), Qwen Image & Seedream 5.5.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://renderzy.com/docs/",
   "repository": {
     "url": "https://github.com/victorjones2027/renderzy-mcp-server",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "renderzy-mcp-server",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "transport": {
         "type": "stdio"
       },

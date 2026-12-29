@@ -102,6 +102,8 @@ test("MCP stdio end-to-end: initialize, tools/list, live pricing, list models, m
     });
     const videoModels = JSON.parse(modelsCall.result.content[0].text);
     assert.equal(videoModels.count, 3);
+    assert.equal(videoModels.apiKeysUrl, "https://renderzy.com/account/#api-keys");
+    assert.match(videoModels.trialSummary, /\$3\.99/);
 
     const genNoKey = await srv.rpc("tools/call", {
       name: "renderzy_generate",
@@ -109,6 +111,17 @@ test("MCP stdio end-to-end: initialize, tools/list, live pricing, list models, m
     });
     assert.equal(genNoKey.result.isError, true);
     assert.match(genNoKey.result.content[0].text, /RENDERZY_API_KEY/);
+    assert.match(genNoKey.result.content[0].text, /https:\/\/renderzy\.com\/account\/#api-keys/);
+    assert.match(genNoKey.result.content[0].text, /\$3\.99/);
+    assert.match(genNoKey.result.content[0].text, /7-day/);
+
+    const jobNoKey = await srv.rpc("tools/call", {
+      name: "renderzy_get_job",
+      arguments: { jobId: "job_test_123" }
+    });
+    assert.equal(jobNoKey.result.isError, true);
+    assert.match(jobNoKey.result.content[0].text, /https:\/\/renderzy\.com\/account\/#api-keys/);
+    assert.match(jobNoKey.result.content[0].text, /\$3\.99/);
   } finally {
     srv.close();
   }

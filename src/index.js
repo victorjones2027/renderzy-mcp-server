@@ -7,9 +7,13 @@
 import readline from "node:readline";
 
 const SERVER_NAME = "renderzy-mcp-server";
-const SERVER_VERSION = "1.0.0";
+const SERVER_VERSION = "1.0.2";
 const DEFAULT_BASE_URL = "https://renderzy.com";
 const SUPPORTED_PROTOCOL_VERSION = "2024-11-05";
+
+const MISSING_KEY_GUIDE =
+  "RENDERZY_API_KEY is not set. Create a Bearer API key in 10 seconds at https://renderzy.com/account/#api-keys and pass it in your MCP env. " +
+  "One-time non-expiring credits start at $3.99 Trial = 35 credits (7 MiniMax H3 768P-lite clips, https://renderzy.com/pricing/#trial) -- no monthly subscription, 2 free signup credits for image models, 7-day full refund on unused packs, and 100% automatic refund on failed renders.";
 
 const MODEL_META = [
   {
@@ -64,7 +68,6 @@ const MODEL_META = [
     supportsFirstFrameI2V: false,
     allowFreeBonusCredits: true,
     resolutions: ["1024x1024 (1 cr)", "1280x720 (1 cr)", "720x1280 (1 cr)", "2048x2048 (1 cr)"],
-    supportsTransparentPng: true,
     url: "https://renderzy.com/seedream-5-5/"
   },
   {
@@ -231,6 +234,10 @@ async function handleToolCall(name, args = {}) {
       count: models.length,
       docsUrl: "https://renderzy.com/docs/",
       pricingUrl: "https://renderzy.com/pricing/",
+      apiKeysUrl: "https://renderzy.com/account/#api-keys",
+      trialUrl: "https://renderzy.com/pricing/#trial",
+      trialSummary:
+        "$3.99 one-time = 35 non-expiring credits (7 MiniMax H3 768P-lite clips), no subscription, 2 free signup image credits, 7-day unused refund, 100% auto-refund on failed renders.",
       models
     });
   }
@@ -238,9 +245,7 @@ async function handleToolCall(name, args = {}) {
   if (name === "renderzy_generate") {
     const apiKey = getApiKey();
     if (!apiKey) {
-      return errResult(
-        "RENDERZY_API_KEY is not set. Create a key at https://renderzy.com/account/#api-keys and pass it via env."
-      );
+      return errResult(MISSING_KEY_GUIDE);
     }
     if (!args.modelSlug || typeof args.prompt !== "string" || args.prompt.trim().length < 3) {
       return errResult("Both modelSlug and prompt (3-2000 chars) are required.");
@@ -267,7 +272,11 @@ async function handleToolCall(name, args = {}) {
       parsed = { raw: text };
     }
     if (!res.ok) {
-      return errResult(`Renderzy generate error (HTTP ${res.status}): ${JSON.stringify(parsed)}`);
+      const topUpHint =
+        res.status === 402
+          ? " Top up non-expiring credits starting at $3.99 Trial = 35 credits (7 MiniMax H3 clips) at https://renderzy.com/pricing/#trial -- no subscription, 7-day unused refund."
+          : "";
+      return errResult(`Renderzy generate error (HTTP ${res.status}): ${JSON.stringify(parsed)}${topUpHint}`);
     }
     return okResult(parsed);
   }
@@ -275,9 +284,7 @@ async function handleToolCall(name, args = {}) {
   if (name === "renderzy_get_job") {
     const apiKey = getApiKey();
     if (!apiKey) {
-      return errResult(
-        "RENDERZY_API_KEY is not set. Create a key at https://renderzy.com/account/#api-keys and pass it via env."
-      );
+      return errResult(MISSING_KEY_GUIDE);
     }
     const jobId = typeof args.jobId === "string" ? args.jobId.trim() : "";
     if (!jobId) {
