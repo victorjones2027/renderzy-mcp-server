@@ -30,6 +30,14 @@ Ready to render? Grab a Bearer key in 10 seconds at **[renderzy.com/account/#api
 claude mcp add renderzy -e RENDERZY_API_KEY=rzy_live_YOUR_KEY_HERE -- npx -y renderzy-mcp-server
 ```
 
+### 1b. Agent Skill (`npx skills add` for Claude Code / Codex / Cursor)
+
+Install the bundled [`skills/renderzy-video/SKILL.md`](skills/renderzy-video/SKILL.md) workflow guide directly into your coding agent:
+
+```bash
+npx skills add victorjones2027/renderzy-mcp-server
+```
+
 ### 2. Claude Desktop (`claude_desktop_config.json`)
 
 ```json
