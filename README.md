@@ -1,7 +1,14 @@
 # renderzy-mcp-server
 
-Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** stdio server for **[Renderzy](https://renderzy.com/)** -- call **MiniMax H3**, **HappyWan** (48kHz native audio), **Wan 3.0** (US/EU open, zero HTTP 451), **Qwen Image 2.1 & 3.0**, **Seedream 5.5** (native transparent RGBA PNG), and **MiniMax H3 Image** directly from Claude Desktop, Claude Code, Cursor, or any MCP client.
+[![npm version](https://img.shields.io/npm/v/renderzy-mcp-server)](https://www.npmjs.com/package/renderzy-mcp-server)
+[![Glama MCP Server](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.victorjones2027%2Frenderzy--mcp--server-blue)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.victorjones2027%2Frenderzy-mcp-server/versions/1.0.1)
 
+Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** stdio server for **[Renderzy](https://renderzy.com/)** -- call **MiniMax H3**, **HappyWan** (48kHz native audio), **Wan 3.0** (US/EU open, zero HTTP 451), **Qwen Image 2.1 & 3.0**, **Seedream 5.5**, and **MiniMax H3 Image** directly from Claude Desktop, Claude Code, Cursor, or any MCP client.
+
+- **Glama Directory**: [https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server)
+- **npm package**: [https://www.npmjs.com/package/renderzy-mcp-server](https://www.npmjs.com/package/renderzy-mcp-server) (`npx -y renderzy-mcp-server`)
+- **Official MCP Registry**: `io.github.victorjones2027/renderzy-mcp-server` (`v1.0.1`, active)
 - **Pay-per-use credits**: One-time non-expiring packs starting at $3.99 (35 credits), plus 2 free signup image credits.
 - **Auto-refunds**: Failed generations refund 100% automatically.
 - **API documentation**: [https://renderzy.com/docs/](https://renderzy.com/docs/)
@@ -19,7 +26,7 @@ Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** stdio server for **
 
 ## Quick Setup
 
-### Option 1: Via `npx` (once published to npmjs.com)
+### Option 1: Via `npx` (npm)
 
 ```json
 {
