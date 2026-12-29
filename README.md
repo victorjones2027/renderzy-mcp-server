@@ -1,5 +1,7 @@
 # renderzy-mcp-server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-victorjones2027-renderzy-mcp-server-838aa49f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-victorjones2027-renderzy-mcp-server-838aa49f)
+
 Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** stdio server for **[Renderzy](https://renderzy.com/)** -- call **MiniMax H3**, **HappyWan** (48kHz native audio), **Wan 3.0** (US/EU open, zero HTTP 451), **Qwen Image 2.1 & 3.0**, **Seedream 5.5** (native transparent RGBA PNG), and **MiniMax H3 Image** directly from Claude Desktop, Claude Code, Cursor, or any MCP client.
 
 - **Pay-per-use credits**: One-time non-expiring packs starting at $3.99 (35 credits), plus 2 free signup image credits.
