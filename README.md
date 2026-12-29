@@ -17,7 +17,25 @@ Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** stdio server for **
 | `renderzy_generate` | `RENDERZY_API_KEY` | Call `POST https://renderzy.com/api/v1/generate` (sync `200` for images, async `202` queued for video). |
 | `renderzy_get_job` | `RENDERZY_API_KEY` | Call `GET https://renderzy.com/api/v1/jobs/:id` to poll status, refund flag, remaining credits, and 12-hour `downloadUrl`. |
 
-## Quick Setup (Zero npm Install Needed)
+## Quick Setup
+
+### Option 1: Via `npx` (once published to npmjs.com)
+
+```json
+{
+  "mcpServers": {
+    "renderzy": {
+      "command": "npx",
+      "args": ["-y", "renderzy-mcp-server"],
+      "env": {
+        "RENDERZY_API_KEY": "rzy_live_YOUR_KEY_HERE"
+      }
+    }
+  }
+}
+```
+
+### Option 2: Run directly from GitHub (Zero npm Install Needed)
 
 Clone the repository anywhere and run directly with Node.js 18+:
 
