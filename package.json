@@ -1,0 +1,35 @@
+{
+  "name": "renderzy-mcp-server",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js MCP server for Renderzy AI video & image generation (MiniMax H3, HappyWan, Wan 3.0, Qwen Image, Seedream 5.5).",
+  "type": "module",
+  "main": "./src/index.js",
+  "bin": {
+    "renderzy-mcp-server": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node ./src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-video",
+    "minimax-h3",
+    "wan-3-0",
+    "happywan",
+    "renderzy",
+    "claude-desktop",
+    "cursor"
+  ],
+  "homepage": "https://renderzy.com/docs/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/victorjones2027/renderzy-mcp-server.git"
+  },
+  "license": "MIT"
+}
