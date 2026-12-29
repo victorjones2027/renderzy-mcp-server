@@ -5,6 +5,13 @@
   "description": "Zero-dep MCP for MiniMax H3, HappyWan 48kHz audio, Wan 3.0 (US/EU), Qwen Image & Seedream 5.5.",
   "version": "1.0.2",
   "websiteUrl": "https://renderzy.com/docs/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/victorjones2027/renderzy-mcp-server/main/assets/logo-400x400.png",
+      "mimeType": "image/png",
+      "sizes": ["400x400"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/victorjones2027/renderzy-mcp-server",
     "source": "github"
