@@ -7,7 +7,7 @@
 import readline from "node:readline";
 
 const SERVER_NAME = "renderzy-mcp-server";
-const SERVER_VERSION = "1.0.2";
+const SERVER_VERSION = "1.0.3";
 const DEFAULT_BASE_URL = "https://renderzy.com";
 const SUPPORTED_PROTOCOL_VERSION = "2024-11-05";
 
@@ -22,8 +22,12 @@ const MODEL_META = [
     modality: "video",
     nativeAudio: false,
     supportsFirstFrameI2V: true,
+    supportsLastFrame: true,
+    maxReferenceImages: 5,
+    supportsNegativePrompt: false,
+    maxPromptLength: 7000,
     allowFreeBonusCredits: false,
-    resolutions: ["768P-lite (5 cr / 5s)", "768P (9 cr / 5s)", "2K (15 cr / 5s)"],
+    resolutions: ["480P-lite (3 cr / 5s)", "768P-lite (5 cr / 5s)", "768P (9 cr / 5s)", "2K (15 cr / 5s)"],
     durationsSec: [5, 8],
     url: "https://renderzy.com/minimax-h3/"
   },
@@ -34,6 +38,10 @@ const MODEL_META = [
     nativeAudio: true,
     nativeAudioRate: "48kHz",
     supportsFirstFrameI2V: true,
+    supportsLastFrame: true,
+    maxReferenceImages: 5,
+    supportsNegativePrompt: true,
+    maxPromptLength: 10000,
     allowFreeBonusCredits: false,
     resolutions: ["480P (6 cr / 5s)", "720P (11 cr / 5s)", "1080P (22 cr / 5s)"],
     durationsSec: [5, 10, 15],
@@ -45,6 +53,10 @@ const MODEL_META = [
     modality: "video",
     nativeAudio: true,
     supportsFirstFrameI2V: true,
+    supportsLastFrame: true,
+    maxReferenceImages: 5,
+    supportsNegativePrompt: true,
+    maxPromptLength: 10000,
     allowFreeBonusCredits: false,
     resolutions: ["480P (6 cr / 5s)", "720P (11 cr / 5s)", "1080P (22 cr / 5s)"],
     durationsSec: [5, 10],
@@ -56,6 +68,11 @@ const MODEL_META = [
     modality: "image",
     nativeAudio: false,
     supportsFirstFrameI2V: false,
+    supportsImageEdit: true,
+    maxReferenceImages: 5,
+    variantMaxReferenceImages: { "21-": 5, "30std-": 3, "30pro-": 3 },
+    supportsNegativePrompt: true,
+    maxPromptLength: 4500,
     allowFreeBonusCredits: true,
     resolutions: ["21-1280*720 (1 cr)", "30std-1920*1080 (1 cr)", "30pro-2048*1152 (2 cr)", "30pro-2048*2048 (2 cr)"],
     url: "https://renderzy.com/qwen-image-2-1/"
@@ -66,6 +83,10 @@ const MODEL_META = [
     modality: "image",
     nativeAudio: false,
     supportsFirstFrameI2V: false,
+    supportsImageEdit: true,
+    maxReferenceImages: 5,
+    supportsNegativePrompt: false,
+    maxPromptLength: 3000,
     allowFreeBonusCredits: true,
     resolutions: ["1024x1024 (1 cr)", "1280x720 (1 cr)", "720x1280 (1 cr)", "2048x2048 (1 cr)"],
     url: "https://renderzy.com/seedream-5-5/"
@@ -76,6 +97,10 @@ const MODEL_META = [
     modality: "image",
     nativeAudio: false,
     supportsFirstFrameI2V: false,
+    supportsImageEdit: true,
+    maxReferenceImages: 5,
+    supportsNegativePrompt: false,
+    maxPromptLength: 10000,
     allowFreeBonusCredits: true,
     resolutions: ["1K (1 cr)", "2K (1 cr)"],
     url: "https://renderzy.com/minimax-h3-image/"
@@ -132,13 +157,14 @@ const TOOLS = [
         prompt: {
           type: "string",
           minLength: 3,
-          maxLength: 2000,
-          description: "Generation prompt (3-2000 characters)."
+          maxLength: 10000,
+          description:
+            "Generation prompt (3 chars up to per-model limit: seedream-5-5 3,000; qwen-image-2-1 4,500; minimax-h3 7,000; happywan/wan-3-0/minimax-h3-image 10,000)."
         },
         params: {
           type: "object",
           description:
-            "Optional model-specific parameters (e.g. resolution, duration, ratio, audio, size, background, firstFrameUrl).",
+            "Optional model-specific parameters (resolution incl. 480P-lite, duration, ratio, audio, size, background, firstFrameUrl, lastFrameUrl, referenceImageUrls up to 5 [Qwen 3.0 up to 3; mutually exclusive with Start/End frames on video], negativePrompt <= 500 chars on happywan/wan-3-0/qwen-image-2-1).",
           additionalProperties: true
         }
       },
@@ -248,7 +274,7 @@ async function handleToolCall(name, args = {}) {
       return errResult(MISSING_KEY_GUIDE);
     }
     if (!args.modelSlug || typeof args.prompt !== "string" || args.prompt.trim().length < 3) {
-      return errResult("Both modelSlug and prompt (3-2000 chars) are required.");
+      return errResult("Both modelSlug and prompt (>= 3 chars, up to model maxPromptLength) are required.");
     }
     const payload = {
       modelSlug: args.modelSlug,

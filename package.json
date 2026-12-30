@@ -1,6 +1,6 @@
 {
   "name": "renderzy-mcp-server",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "mcpName": "io.github.victorjones2027/renderzy-mcp-server",
   "description": "Zero-dependency Node.js MCP server for Renderzy AI video & image generation (MiniMax H3, HappyWan, Wan 3.0, Qwen Image, Seedream 5.5).",
   "type": "module",
