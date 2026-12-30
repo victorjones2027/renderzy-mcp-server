@@ -1,5 +1,7 @@
 # renderzy-mcp-server
 
+![12 GB VRAM Local OOM vs Pay-Per-Clip Cloud Video API (docs/12gb-vram-vs-cloud-api-2026.png)](docs/12gb-vram-vs-cloud-api-2026.png)
+
 [![npm version](https://img.shields.io/npm/v/renderzy-mcp-server)](https://www.npmjs.com/package/renderzy-mcp-server)
 [![Glama MCP Server](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.victorjones2027%2Frenderzy--mcp--server-blue)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.victorjones2027%2Frenderzy-mcp-server/versions/1.0.1)
