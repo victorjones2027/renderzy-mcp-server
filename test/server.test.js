@@ -82,8 +82,10 @@ test("MCP stdio end-to-end: initialize, tools/list, live pricing, list models, m
     assert.deepEqual(names, [
       "renderzy_get_pricing",
       "renderzy_list_models",
+      "renderzy_get_balance",
       "renderzy_generate",
-      "renderzy_get_job"
+      "renderzy_get_job",
+      "renderzy_list_jobs"
     ]);
 
     const pricingCall = await srv.rpc("tools/call", {
@@ -93,7 +95,8 @@ test("MCP stdio end-to-end: initialize, tools/list, live pricing, list models, m
     assert.ok(!pricingCall.result.isError);
     const pricing = JSON.parse(pricingCall.result.content[0].text);
     assert.equal(pricing.currency, "USD");
-    assert.equal(pricing.models.length, 6);
+    assert.ok(pricing.models.length >= 7);
+    assert.ok(pricing.models.some((m) => m.slug === "qwen-image-3-5"));
     assert.ok(pricing.packs.length >= 4);
 
     const modelsCall = await srv.rpc("tools/call", {
@@ -104,6 +107,14 @@ test("MCP stdio end-to-end: initialize, tools/list, live pricing, list models, m
     assert.equal(videoModels.count, 3);
     assert.equal(videoModels.apiKeysUrl, "https://renderzy.com/account/#api-keys");
     assert.match(videoModels.trialSummary, /\$3\.99/);
+
+    const allModelsCall = await srv.rpc("tools/call", {
+      name: "renderzy_list_models",
+      arguments: { modality: "all" }
+    });
+    const allModels = JSON.parse(allModelsCall.result.content[0].text);
+    assert.ok(allModels.count >= 7);
+    assert.ok(allModels.models.some((m) => m.slug === "qwen-image-3-5"));
 
     const genNoKey = await srv.rpc("tools/call", {
       name: "renderzy_generate",

@@ -7,7 +7,7 @@
 import readline from "node:readline";
 
 const SERVER_NAME = "renderzy-mcp-server";
-const SERVER_VERSION = "1.0.3";
+const SERVER_VERSION = "1.1.0";
 const DEFAULT_BASE_URL = "https://renderzy.com";
 const SUPPORTED_PROTOCOL_VERSION = "2024-11-05";
 
@@ -78,6 +78,22 @@ const MODEL_META = [
     url: "https://renderzy.com/qwen-image-2-1/"
   },
   {
+    slug: "qwen-image-3-5",
+    name: "Qwen Image 3.5",
+    modality: "image",
+    nativeAudio: false,
+    supportsFirstFrameI2V: false,
+    supportsImageEdit: true,
+    maxReferenceImages: 10,
+    supportsNegativePrompt: true,
+    supportsNativeTransparentRgba: true,
+    supportsConsistentEdit: true,
+    maxPromptLength: 4500,
+    allowFreeBonusCredits: true,
+    resolutions: ["1024*1024 (1 cr)", "1280*720 (1 cr)", "720*1280 (1 cr)", "2048*2048 (2 cr)"],
+    url: "https://renderzy.com/qwen-image-3-5/"
+  },
+  {
     slug: "seedream-5-5",
     name: "Seedream 5.5",
     modality: "image",
@@ -121,7 +137,7 @@ const TOOLS = [
   {
     name: "renderzy_list_models",
     description:
-      "List all 6 supported Renderzy AI video and image models with slugs, resolutions, native audio support, I2V flags, and page URLs.",
+      "List all 7 supported Renderzy AI video and image models with slugs, resolutions, native audio support, I2V flags, and page URLs.",
     inputSchema: {
       type: "object",
       properties: {
@@ -135,9 +151,19 @@ const TOOLS = [
     }
   },
   {
+    name: "renderzy_get_balance",
+    description:
+      "Check authenticated Renderzy wallet balance (free image bonus vs. paid credits) and available models. Requires RENDERZY_API_KEY env var.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false
+    }
+  },
+  {
     name: "renderzy_generate",
     description:
-      "Submit an AI image (sync) or video (async 202 queued) generation job to Renderzy. Requires RENDERZY_API_KEY env var. Failed jobs auto-refund 100%.",
+      "Submit an AI image (sync) or video (async 202 queued) generation job to Renderzy. Supports optional idempotencyKey (24h dedupe). Requires RENDERZY_API_KEY env var. Failed jobs auto-refund 100%.",
     inputSchema: {
       type: "object",
       required: ["modelSlug", "prompt"],
@@ -149,6 +175,7 @@ const TOOLS = [
             "happywan",
             "wan-3-0",
             "qwen-image-2-1",
+            "qwen-image-3-5",
             "seedream-5-5",
             "minimax-h3-image"
           ],
@@ -159,13 +186,19 @@ const TOOLS = [
           minLength: 3,
           maxLength: 10000,
           description:
-            "Generation prompt (3 chars up to per-model limit: seedream-5-5 3,000; qwen-image-2-1 4,500; minimax-h3 7,000; happywan/wan-3-0/minimax-h3-image 10,000)."
+            "Generation prompt (3 chars up to per-model limit: seedream-5-5 3,000; qwen-image-2-1/3-5 4,500; minimax-h3 7,000; happywan/wan-3-0/minimax-h3-image 10,000)."
         },
         params: {
           type: "object",
           description:
-            "Optional model-specific parameters (resolution incl. 480P-lite, duration, ratio, audio, size, background, firstFrameUrl, lastFrameUrl, referenceImageUrls up to 5 [Qwen 3.0 up to 3; mutually exclusive with Start/End frames on video], negativePrompt <= 500 chars on happywan/wan-3-0/qwen-image-2-1).",
+            "Optional model-specific parameters (resolution incl. 480P-lite, duration, ratio, audio, size, forceRgba, consistentEdit, background, firstFrameUrl, lastFrameUrl, referenceImageUrls, negativePrompt <= 500 chars).",
           additionalProperties: true
+        },
+        idempotencyKey: {
+          type: "string",
+          maxLength: 128,
+          description:
+            "Optional 24-hour Idempotency-Key header so retries on timeouts/5xx replay the original job without double-debiting credits."
         }
       },
       additionalProperties: false
@@ -182,6 +215,28 @@ const TOOLS = [
         jobId: {
           type: "string",
           description: "Renderzy job ID (e.g. job_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)."
+        }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: "renderzy_list_jobs",
+    description:
+      "List recent jobs owned by the API key for crash/timeout recovery and reconciliation. Requires RENDERZY_API_KEY env var.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 50,
+          description: "Max number of recent jobs to return (1-50, default 24)."
+        },
+        status: {
+          type: "string",
+          enum: ["queued", "running", "succeeded", "failed"],
+          description: "Optional status filter."
         }
       },
       additionalProperties: false
@@ -268,6 +323,31 @@ async function handleToolCall(name, args = {}) {
     });
   }
 
+  if (name === "renderzy_get_balance") {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      return errResult(MISSING_KEY_GUIDE);
+    }
+    const res = await fetchWithTimeout(`${baseUrl}/api/v1/me`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json"
+      }
+    }, 30000);
+    const text = await res.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = { raw: text };
+    }
+    if (!res.ok) {
+      return errResult(`Renderzy balance error (HTTP ${res.status}): ${JSON.stringify(parsed)}`);
+    }
+    return okResult(parsed);
+  }
+
   if (name === "renderzy_generate") {
     const apiKey = getApiKey();
     if (!apiKey) {
@@ -281,13 +361,17 @@ async function handleToolCall(name, args = {}) {
       prompt: args.prompt.trim(),
       params: args.params && typeof args.params === "object" ? args.params : {}
     };
+    const headers = {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    };
+    if (typeof args.idempotencyKey === "string" && args.idempotencyKey.trim()) {
+      headers["Idempotency-Key"] = args.idempotencyKey.trim();
+    }
     const res = await fetchWithTimeout(`${baseUrl}/api/v1/generate`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
+      headers,
       body: JSON.stringify(payload)
     }, 90000);
     const text = await res.text();
@@ -332,6 +416,35 @@ async function handleToolCall(name, args = {}) {
     }
     if (!res.ok) {
       return errResult(`Renderzy job lookup error (HTTP ${res.status}): ${JSON.stringify(parsed)}`);
+    }
+    return okResult(parsed);
+  }
+
+  if (name === "renderzy_list_jobs") {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      return errResult(MISSING_KEY_GUIDE);
+    }
+    const qs = new URLSearchParams();
+    if (args.limit !== undefined && args.limit !== null) qs.set("limit", String(args.limit));
+    if (typeof args.status === "string" && args.status.trim()) qs.set("status", args.status.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await fetchWithTimeout(`${baseUrl}/api/v1/jobs${suffix}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json"
+      }
+    }, 30000);
+    const text = await res.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = { raw: text };
+    }
+    if (!res.ok) {
+      return errResult(`Renderzy list jobs error (HTTP ${res.status}): ${JSON.stringify(parsed)}`);
     }
     return okResult(parsed);
   }

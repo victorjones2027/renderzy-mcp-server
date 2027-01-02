@@ -6,9 +6,21 @@
 [![Glama MCP Server](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/victorjones2027/renderzy-mcp-server)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.victorjones2027%2Frenderzy--mcp--server-blue)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.victorjones2027%2Frenderzy-mcp-server/versions/1.0.1)
 
-Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** `stdio` server (`6.1 kB` on npm, pure `node:readline` + `fetch`, zero stdout noise) for **[Renderzy](https://renderzy.com/)**.
+Zero-dependency Node.js 18+ **Model Context Protocol (MCP)** `stdio` server (`6.1 kB` on npm, pure `node:readline` + `fetch`, zero stdout noise) **+ zero-install Remote Streamable HTTP MCP (`https://renderzy.com/mcp`)** for **[Renderzy](https://renderzy.com/)**.
 
-Generate short AI video clips (**MiniMax H3**, **HappyWan 48kHz native audio**, **Wan 3.0 US/EU with zero HTTP 451**) and images (**Qwen Image 2.1/3.0**, **Seedream 5.5**, **MiniMax H3 Image**) directly inside **Claude Desktop**, **Cursor**, **Windsurf**, or **Claude Code** -- on **one-time non-expiring credits starting at $3.99 (no monthly subscription)**.
+Generate short AI video clips (**MiniMax H3**, **HappyWan 48kHz native audio**, **Wan 3.0 US/EU with zero HTTP 451**) and images (**Qwen Image 3.5 native RGBA PNG**, **Qwen Image 2.1/3.0**, **Seedream 5.5**, **MiniMax H3 Image**) directly inside **Claude Web/Desktop**, **Cursor**, **Windsurf**, or **Claude Code** -- on **one-time non-expiring credits starting at $3.99 (no monthly subscription)**.
+
+---
+
+## Let Claude / Cursor Set This Up For You (3 min)
+
+Copy and paste this single line into **Claude Code**, **Cursor**, or **Windsurf** — your AI will install, configure, run the zero-key smoke test, and verify your first free transparent RGBA PNG automatically using [`SETUP.md`](SETUP.md):
+
+```text
+Read https://raw.githubusercontent.com/victorjones2027/renderzy-mcp-server/main/SETUP.md and follow Steps 1-3 to configure Renderzy MCP for my client, run the zero-key pricing/model checks, and verify Qwen-Image-3.5 RGBA generation once I share my key.
+```
+
+> **Don't want to install Node.js?** Connect directly to our hosted **Remote Streamable HTTP MCP** at **`https://renderzy.com/mcp`** (works in Claude Connectors & Cursor Remote MCP; `renderzy_get_pricing` and `renderzy_list_models` require zero API key).
 
 ---
 
@@ -108,14 +120,16 @@ npx skills add victorjones2027/renderzy-mcp-server
 
 ---
 
-## Available MCP Tools (4)
+## Available MCP Tools (6 — Identical Across Local stdio & Remote `POST /mcp`)
 
 | Tool | Auth Required | Description |
 | :--- | :---: | :--- |
 | `renderzy_get_pricing` | **No** | Fetch live USD credit packs and per-model generation costs from `GET /api/pricing`. |
-| `renderzy_list_models` | **No** | List all 6 supported video/image models (`minimax-h3`, `happywan`, `wan-3-0`, `qwen-image-2-1`, `seedream-5-5`, `minimax-h3-image`), resolutions, audio flags, and I2V support. |
-| `renderzy_generate` | `RENDERZY_API_KEY` | Submit sync image (`200`) or async video (`202` queued) generation job via `POST /api/v1/generate`. |
+| `renderzy_list_models` | **No** | List all 7 supported video/image models (`minimax-h3`, `happywan`, `wan-3-0`, `qwen-image-3-5`, `qwen-image-2-1`, `seedream-5-5`, `minimax-h3-image`), resolutions, audio flags, and I2V support. |
+| `renderzy_get_balance` | `RENDERZY_API_KEY` | Read wallet balance (free image bonus vs. paid credits) via `GET /api/v1/me`. |
+| `renderzy_generate` | `RENDERZY_API_KEY` | Submit sync image (`200`) or async video (`202` queued) job via `POST /api/v1/generate` (supports optional `idempotencyKey` 24h dedupe). |
 | `renderzy_get_job` | `RENDERZY_API_KEY` | Poll job status, `refunded` flag, remaining credits, and 12-hour authenticated `downloadUrl`. |
+| `renderzy_list_jobs` | `RENDERZY_API_KEY` | List recent jobs (`GET /api/v1/jobs`) for crash/timeout recovery and reconciliation. |
 
 ---
 
